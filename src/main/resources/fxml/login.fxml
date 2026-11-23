@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+<?import javafx.scene.text.*?>
+
+<StackPane xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1"
+           fx:controller="com.garagemanager.controller.LoginController" styleClass="root-dark">
+  <VBox alignment="CENTER" spacing="18" maxWidth="460" maxHeight="-Infinity">
+    <TextFlow textAlignment="CENTER">
+      <Text text="Garage" styleClass="logo-white"/>
+      <Text text="Manager" styleClass="logo-orange"/>
+    </TextFlow>
+
+    <VBox spacing="10" styleClass="card" maxWidth="460">
+      <Label text="Connexion" styleClass="card-title"/>
+      <Label text="Utilisez votre compte personnel. Vos droits dépendent de votre rôle."
+             styleClass="muted" wrapText="true"/>
+
+      <Label text="Adresse email" styleClass="muted"/>
+      <TextField fx:id="usernameField" promptText="vous@exemple.com" styleClass="input"/>
+
+      <Label text="Mot de passe (ou code temporaire à la première connexion)" styleClass="muted" wrapText="true"/>
+      <PasswordField fx:id="passwordField" promptText="••••••••" styleClass="input"/>
+
+      <HBox styleClass="segmented" maxWidth="-Infinity">
+        <fx:define><ToggleGroup fx:id="roleGroup"/></fx:define>
+        <ToggleButton fx:id="responsableBtn" text="Responsable" toggleGroup="$roleGroup"
+                      selected="true" styleClass="seg-btn"/>
+        <ToggleButton fx:id="employeBtn" text="Employé" toggleGroup="$roleGroup" styleClass="seg-btn"/>
+      </HBox>
+
+      <Label fx:id="errorLabel" styleClass="error" wrapText="true"/>
+      <Button fx:id="loginBtn" text="Se connecter" onAction="#onLogin" styleClass="btn-primary" maxWidth="Infinity" defaultButton="true"/>
+      <Hyperlink text="Créer un compte Responsable" onAction="#onCreateResponsable" styleClass="muted"/>
+    </VBox>
+  </VBox>
+</StackPane>

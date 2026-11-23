@@ -1,0 +1,60 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<?import javafx.scene.chart.*?>
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+
+<ScrollPane xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1"
+            fx:controller="com.garagemanager.controller.FinancesController"
+            fitToWidth="true" styleClass="parts-scroll">
+  <VBox spacing="18">
+    <HBox alignment="CENTER_LEFT" spacing="14">
+      <VBox spacing="2">
+        <Label text="Finances" styleClass="page-title"/>
+        <Label fx:id="subtitle" styleClass="muted"/>
+      </VBox>
+      <Region HBox.hgrow="ALWAYS"/>
+      <Button text="Ajouter une dépense" onAction="#onAddExpense" styleClass="btn-primary"/>
+    </HBox>
+
+    <HBox alignment="CENTER_LEFT" spacing="12">
+      <Label text="Période :" styleClass="muted"/>
+      <ComboBox fx:id="presetBox" prefWidth="170"/>
+      <Label text="Du" styleClass="muted"/>
+      <DatePicker fx:id="fromPicker" prefWidth="150"/>
+      <Label text="au" styleClass="muted"/>
+      <DatePicker fx:id="toPicker" prefWidth="150"/>
+      <Label fx:id="errorLabel" styleClass="error"/>
+    </HBox>
+
+    <HBox spacing="16">
+      <VBox styleClass="card" spacing="6" HBox.hgrow="ALWAYS" maxWidth="Infinity">
+        <Label text="Total des revenus" styleClass="muted"/>
+        <Label fx:id="revenueValue" styleClass="mini-value"/>
+        <ProgressBar fx:id="revenueBar" maxWidth="Infinity" styleClass="bar-revenue"/>
+      </VBox>
+      <VBox styleClass="card" spacing="6" HBox.hgrow="ALWAYS" maxWidth="Infinity">
+        <Label text="Total des dépenses" styleClass="muted"/>
+        <Label fx:id="expensesValue" styleClass="mini-value"/>
+        <ProgressBar fx:id="expensesBar" maxWidth="Infinity" styleClass="bar-expense"/>
+      </VBox>
+      <VBox styleClass="card" spacing="6" HBox.hgrow="ALWAYS" maxWidth="Infinity">
+        <Label text="Résultat (revenus − dépenses)" styleClass="muted"/>
+        <Label fx:id="resultValue" styleClass="mini-value"/>
+      </VBox>
+    </HBox>
+
+    <VBox styleClass="card" spacing="8">
+      <Label text="Revenus et dépenses par mois" styleClass="card-title"/>
+      <BarChart fx:id="chart" legendVisible="false" animated="false" prefHeight="300" styleClass="finance-chart">
+        <xAxis><CategoryAxis/></xAxis>
+        <yAxis><NumberAxis/></yAxis>
+      </BarChart>
+      <Label text="Vert : revenus · Gris : dépenses" styleClass="muted"/>
+    </VBox>
+
+    <VBox styleClass="card" spacing="8">
+      <Label text="Opérations récentes" styleClass="card-title"/>
+      <VBox fx:id="recentBox" spacing="8"/>
+    </VBox>
+  </VBox>
+</ScrollPane>

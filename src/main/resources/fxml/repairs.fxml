@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+<VBox xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1"
+      fx:controller="com.garagemanager.controller.RepairsController" spacing="18">
+  <padding><Insets top="8" right="4" bottom="8" left="4"/></padding>
+  <HBox alignment="CENTER_LEFT" spacing="14">
+    <VBox spacing="4">
+      <Label text="Réparations" styleClass="page-title"/>
+      <Label fx:id="countLabel" text="Chargement…" styleClass="muted"/>
+    </VBox>
+    <Region HBox.hgrow="ALWAYS"/>
+    <TextField fx:id="searchField" promptText="Rechercher plaque, client, problème…" styleClass="input" prefWidth="290"/>
+    <Button fx:id="addBtn" text="+ Nouvelle réparation" onAction="#onAdd" styleClass="btn-primary"/>
+  </HBox>
+  <ScrollPane fitToHeight="true" fitToWidth="false" hbarPolicy="AS_NEEDED" vbarPolicy="NEVER"
+              styleClass="repair-board-scroll" VBox.vgrow="ALWAYS">
+    <content>
+      <HBox fx:id="board" spacing="14" alignment="TOP_LEFT" styleClass="repair-board">
+        <padding><Insets top="2" right="4" bottom="12" left="2"/></padding>
+      </HBox>
+    </content>
+  </ScrollPane>
+</VBox>

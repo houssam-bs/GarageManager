@@ -1,0 +1,54 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+<?import javafx.scene.shape.*?>
+<?import javafx.scene.text.*?>
+
+<BorderPane xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1"
+            fx:controller="com.garagemanager.controller.MainController" styleClass="root-dark">
+  <top>
+    <BorderPane>
+      <padding><Insets top="18" right="28" bottom="10" left="28"/></padding>
+      <left>
+        <TextFlow>
+          <Text text="Garage" styleClass="logo-white-sm"/>
+          <Text text="Manager" styleClass="logo-orange-sm"/>
+        </TextFlow>
+      </left>
+      <center>
+        <HBox fx:id="navBar" alignment="CENTER" spacing="4" styleClass="navbar" maxWidth="-Infinity">
+          <Button fx:id="dashboardBtn" text="Tableau de bord" userData="dashboard" onAction="#onNav" styleClass="nav-btn"/>
+          <Button fx:id="clientsBtn" text="Clients" userData="clients"  onAction="#onNav" styleClass="nav-btn"/>
+          <Button fx:id="vehiclesBtn" text="Véhicules" userData="vehicles" onAction="#onNav" styleClass="nav-btn"/>
+          <Button fx:id="repairsBtn" text="Réparations" userData="repairs"  onAction="#onNav" styleClass="nav-btn"/>
+          <Button fx:id="partsBtn" text="Pièces" userData="parts"    onAction="#onNav" styleClass="nav-btn"/>
+          <Button fx:id="invoicesBtn" text="Factures" userData="invoices" onAction="#onNav" styleClass="nav-btn"/>
+          <Button fx:id="financeBtn"  text="Finances" userData="finance"  onAction="#onNav" styleClass="nav-btn"/>
+          <Button fx:id="usersBtn" text="Utilisateurs" userData="users" onAction="#onNav" styleClass="nav-btn"/>
+        </HBox>
+      </center>
+      <right>
+        <HBox spacing="10" alignment="CENTER">
+          <Button fx:id="themeBtn" text="" onAction="#onThemeToggle" styleClass="icon-btn theme-toggle">
+            <tooltip><Tooltip text="Changer le thème clair/sombre"/></tooltip>
+          </Button>
+          <Button fx:id="bellBtn" onAction="#onBell" styleClass="icon-btn">
+            <graphic>
+              <SVGPath content="M12 22c1.1 0 2-.9 2-2h-4c0 1.1.9 2 2 2zm6-6v-5c0-3.07-1.63-5.64-4.5-6.32V4c0-.83-.67-1.5-1.5-1.5s-1.5.67-1.5 1.5v.68C7.64 5.36 6 7.92 6 11v5l-2 2v1h16v-1l-2-2z" styleClass="bell-icon"/>
+            </graphic>
+            <tooltip><Tooltip text="Notifications"/></tooltip>
+          </Button>
+          <Button fx:id="avatarBtn" text="RS" onAction="#onLogout" styleClass="avatar">
+            <tooltip><Tooltip text="Se déconnecter"/></tooltip>
+          </Button>
+        </HBox>
+      </right>
+    </BorderPane>
+  </top>
+  <center>
+    <StackPane fx:id="contentPane">
+      <padding><Insets top="10" right="28" bottom="28" left="28"/></padding>
+    </StackPane>
+  </center>
+</BorderPane>
