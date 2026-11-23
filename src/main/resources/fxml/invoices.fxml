@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+
+<VBox xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1"
+      fx:controller="com.garagemanager.controller.InvoicesController" spacing="18">
+  <HBox alignment="CENTER_LEFT" spacing="14">
+    <VBox spacing="2">
+      <Label text="Factures" styleClass="page-title"/>
+      <Label fx:id="countLabel" styleClass="muted"/>
+    </VBox>
+    <Region HBox.hgrow="ALWAYS"/>
+    <Button text="Nouvelle facture" onAction="#onAdd" styleClass="btn-primary"/>
+  </HBox>
+
+  <HBox alignment="CENTER_LEFT" spacing="12">
+    <TextField fx:id="searchField" promptText="Rechercher n°, client, plaque, dossier…" styleClass="input" prefWidth="320"/>
+    <ComboBox fx:id="clientBox" prefWidth="200"/>
+    <ComboBox fx:id="periodBox" prefWidth="170"/>
+    <Region HBox.hgrow="ALWAYS"/>
+    <HBox styleClass="segmented" alignment="CENTER">
+      <ToggleButton fx:id="allBtn" text="Toutes" selected="true" styleClass="seg-btn"/>
+      <ToggleButton fx:id="unpaidBtn" text="Non payées" styleClass="seg-btn"/>
+      <ToggleButton fx:id="partialBtn" text="Partielles" styleClass="seg-btn"/>
+      <ToggleButton fx:id="paidBtn" text="Payées" styleClass="seg-btn"/>
+    </HBox>
+  </HBox>
+
+  <HBox spacing="16" VBox.vgrow="ALWAYS">
+    <VBox styleClass="card" prefWidth="380" minWidth="340" maxWidth="420" spacing="10">
+      <Label text="Factures" styleClass="invoice-text"/>
+      <ListView fx:id="list" VBox.vgrow="ALWAYS" styleClass="invoice-list"/>
+    </VBox>
+    <ScrollPane fitToWidth="true" HBox.hgrow="ALWAYS" styleClass="parts-scroll">
+      <VBox fx:id="detailBox" styleClass="card" spacing="14"/>
+    </ScrollPane>
+  </HBox>
+</VBox>

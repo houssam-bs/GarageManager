@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+
+<VBox xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1"
+      fx:controller="com.garagemanager.controller.VehiclesController" spacing="18">
+  <HBox alignment="CENTER_LEFT" spacing="14">
+    <VBox spacing="2">
+      <Label text="Véhicules" styleClass="page-title"/>
+      <Label fx:id="countLabel" styleClass="muted"/>
+    </VBox>
+    <Region HBox.hgrow="ALWAYS"/>
+    <Button fx:id="clearFilterBtn" onAction="#onClearFilter" styleClass="btn-outline" visible="false" managed="false"/>
+    <TextField fx:id="searchField" promptText="Rechercher (plaque, marque, modèle, client)…"
+               styleClass="input" prefWidth="360"/>
+    <Button text="+ Nouveau véhicule" onAction="#onAdd" styleClass="btn-primary"/>
+  </HBox>
+  <TableView fx:id="table" VBox.vgrow="ALWAYS">
+    <columns>
+      <TableColumn fx:id="plateCol"   text="PLAQUE"       prefWidth="130"/>
+      <TableColumn fx:id="vehicleCol" text="VÉHICULE"     prefWidth="220"/>
+      <TableColumn fx:id="clientCol"  text="PROPRIÉTAIRE" prefWidth="220"/>
+      <TableColumn fx:id="mileageCol" text="KILOMÉTRAGE"  prefWidth="130"/>
+      <TableColumn fx:id="notesCol"   text="NOTES"        prefWidth="240"/>
+      <TableColumn fx:id="actionsCol" text=""             prefWidth="190" sortable="false"/>
+    </columns>
+    <columnResizePolicy><TableView fx:constant="CONSTRAINED_RESIZE_POLICY"/></columnResizePolicy>
+  </TableView>
+</VBox>

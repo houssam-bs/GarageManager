@@ -1,0 +1,78 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+
+<ScrollPane xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1"
+            fx:controller="com.garagemanager.controller.DashboardController"
+            fitToWidth="true" styleClass="parts-scroll dashboard-scroll">
+  <content>
+    <VBox styleClass="dashboard-content" spacing="18">
+      <HBox alignment="CENTER_LEFT" spacing="16" styleClass="dashboard-heading">
+        <VBox spacing="4">
+          <Label text="VUE D’ENSEMBLE" styleClass="dashboard-eyebrow"/>
+          <Label text="Tableau de bord" styleClass="dashboard-title"/>
+          <Label fx:id="subtitle" styleClass="muted"/>
+        </VBox>
+        <Region HBox.hgrow="ALWAYS"/>
+        <Label fx:id="dashboardDate" styleClass="dashboard-date"/>
+        <Button text="+ Nouveau dossier" onAction="#onNewRepair" styleClass="btn-primary"/>
+      </HBox>
+
+      <HBox spacing="14" styleClass="dashboard-kpis">
+        <VBox styleClass="metric-card" spacing="10" HBox.hgrow="ALWAYS">
+          <Label text="CLIENTS" styleClass="metric-label"/>
+          <Label fx:id="clientsValue" text="—" styleClass="metric-value"/>
+          <Label text="Clients enregistrés" styleClass="metric-note"/>
+        </VBox>
+        <VBox styleClass="metric-card" spacing="10" HBox.hgrow="ALWAYS">
+          <Label text="VÉHICULES" styleClass="metric-label"/>
+          <Label fx:id="vehiclesValue" text="—" styleClass="metric-value"/>
+          <Label text="Véhicules suivis" styleClass="metric-note"/>
+        </VBox>
+        <VBox styleClass="metric-card" spacing="10" HBox.hgrow="ALWAYS">
+          <Label text="EN COURS" styleClass="metric-label"/>
+          <Label fx:id="inProgressValue" text="—" styleClass="metric-value"/>
+          <Label text="Dossiers à traiter" styleClass="metric-note"/>
+        </VBox>
+        <VBox styleClass="metric-card" spacing="10" HBox.hgrow="ALWAYS">
+          <Label text="STOCK À SURVEILLER" styleClass="metric-label"/>
+          <Label fx:id="stockValue" text="—" styleClass="metric-value"/>
+          <Label text="Références sous le seuil" styleClass="metric-note"/>
+        </VBox>
+        <VBox styleClass="metric-card metric-card-highlight" spacing="10" HBox.hgrow="ALWAYS">
+          <Label text="REVENUS DU MOIS" styleClass="metric-label"/>
+          <Label fx:id="revenueValue" text="—" styleClass="metric-value"/>
+          <Label fx:id="resultValue" styleClass="metric-note"/>
+          <Button text="Voir les finances  →" onAction="#onFinances" styleClass="metric-link"/>
+        </VBox>
+      </HBox>
+
+      <HBox spacing="16" styleClass="dashboard-panels">
+        <VBox styleClass="card dashboard-panel" spacing="16" HBox.hgrow="ALWAYS">
+          <HBox alignment="CENTER_LEFT" spacing="12">
+            <VBox spacing="3">
+              <Label text="Activité des réparations" styleClass="panel-title"/>
+              <Label text="Répartition par étape" styleClass="muted"/>
+            </VBox>
+            <Region HBox.hgrow="ALWAYS"/>
+            <Label text="EN TEMPS RÉEL" styleClass="live-chip"/>
+          </HBox>
+          <VBox fx:id="statusBox" spacing="12" styleClass="status-list"/>
+        </VBox>
+
+        <VBox styleClass="card dashboard-panel recent-panel" spacing="16" HBox.hgrow="ALWAYS">
+          <HBox alignment="CENTER_LEFT" spacing="12">
+            <VBox spacing="3">
+              <Label text="Dossiers récents" styleClass="panel-title"/>
+              <Label text="Dernières entrées dans le garage" styleClass="muted"/>
+            </VBox>
+            <Region HBox.hgrow="ALWAYS"/>
+            <Button text="Tout voir  →" onAction="#onNewRepairList" styleClass="btn-outline"/>
+          </HBox>
+          <VBox fx:id="recentBox" spacing="9" styleClass="recent-list"/>
+        </VBox>
+      </HBox>
+    </VBox>
+  </content>
+</ScrollPane>
