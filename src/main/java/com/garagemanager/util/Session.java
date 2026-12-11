@@ -20,4 +20,5 @@ public final class Session {
     }
 
     public static int currentUserId() { return currentUser == null ? 0 : currentUser.getId(); }
+    public static long currentGarageId() { return currentUser == null ? 0L : currentUser.getGarageId(); }
 }
