@@ -1,15 +1,27 @@
-# Connexion GarageManager — version actuelle
+# Connexion GarageManager — comptes et multi-garage
 
-Cette version authentifie les comptes de l'application depuis la table PostgreSQL `public.app_users` avec l'email et le mot de passe (ou un code temporaire au premier accès). Elle n'utilise pas Supabase Auth ni `public.profiles`.
+GarageManager authentifie les comptes depuis `public.app_users` (email + mot de passe BCrypt ou code temporaire). Chaque Responsable possède son propre Garage. Les Employés créés par ce Responsable et les données métier qu'ils saisissent sont rattachés au même `garage_id`.
 
-## Création du premier Responsable
+## Migration Supabase obligatoire
 
-Si la base ne contient aucun Responsable actif, l'écran de connexion propose de créer le compte Responsable (nom, email et mot de passe), même si des comptes Employé existent déjà. Ensuite, un Responsable peut créer les comptes dans **Utilisateurs**.
+1. Faites une sauvegarde de la base.
+2. Depuis Supabase SQL Editor, vérifiez que le schéma de base `src/main/resources/schema.sql` est déjà installé.
+3. Exécutez `database/sql/step7_multi_garage.sql`.
+4. Exécutez `database/sql/step7b_app_role.sql` après avoir remplacé le mot de passe d'exemple par un secret fort.
+5. Dans `src/main/resources/db.properties`, configurez `db.user=garage_app` et le mot de passe correspondant.
+6. Relancez l'application et créez le premier Responsable. Son Garage sera créé automatiquement.
 
-Un compte créé avec un code temporaire doit choisir le rôle associé, saisir son email et le code, puis définir son mot de passe personnel.
+**Attention : `step7_multi_garage.sql` est une migration destructive.** Elle vide les comptes et données de test existants, car on ne peut pas attribuer automatiquement les anciennes données à un Garage sans connaître leur propriétaire. Ne l'exécutez jamais sur une base contenant des données à conserver sans sauvegarde et validation.
 
-## Configuration de la base
+## Sécurité RLS
 
-Copiez `src/main/resources/db.properties.example` vers `src/main/resources/db.properties` et renseignez les paramètres JDBC PostgreSQL (`db.url`, `db.user` et `db.password`). Le vrai fichier est ignoré par Git ; ne le publiez jamais.
+L'application définit le contexte PostgreSQL `app.current_garage_id` à chaque connexion JDBC. Les politiques RLS filtrent les lignes du Garage courant. Le compte JDBC doit être un rôle dédié sans `SUPERUSER` ni `BYPASSRLS` : l'application refuse volontairement de démarrer avec `postgres` ou `service_role`, car ces rôles peuvent contourner RLS.
 
-L'application desktop se connecte directement à PostgreSQL avec les identifiants configurés. Ne distribuez pas une version contenant un mot de passe PostgreSQL partagé à des utilisateurs finaux ; préférez une API ou un backend sécurisé.
+Ne distribuez pas le mot de passe JDBC partagé à des utilisateurs finaux. Pour un déploiement public, il faudra déplacer l'accès à la base derrière un backend/API sécurisé.
+
+## Comptes
+
+- La création d'un Responsable crée atomiquement un Garage puis son compte Responsable.
+- La création d'un Employé se fait depuis le Responsable connecté et rattache automatiquement le compte à son Garage.
+- Les comptes d'un Garage ne peuvent consulter que les données de ce Garage via les politiques RLS.
+- Les emails restent uniques dans l'ensemble de l'application.
