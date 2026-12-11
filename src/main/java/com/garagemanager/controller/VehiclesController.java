@@ -69,6 +69,22 @@ public class VehiclesController implements Initializable {
             }
         });
         table.setPlaceholder(new Label("Aucun véhicule"));
+        table.setRowFactory(tv -> {
+            TableRow<Vehicle> row = new TableRow<>();
+            MenuItem editItem = new MenuItem("Modifier");
+            MenuItem deleteItem = new MenuItem("Supprimer");
+            editItem.setOnAction(e -> onEdit(row.getItem()));
+            deleteItem.setOnAction(e -> onDelete(row.getItem()));
+            deleteItem.setVisible(Session.isResponsable());
+
+            ContextMenu menu = new ContextMenu(editItem, new SeparatorMenuItem(), deleteItem);
+            row.contextMenuProperty().bind(
+                javafx.beans.binding.Bindings.when(row.emptyProperty())
+                    .then((ContextMenu) null)
+                    .otherwise(menu)
+            );
+            return row;
+        });
         table.setOnMouseClicked(e -> {
             if (e.getClickCount() == 2 && table.getSelectionModel().getSelectedItem() != null)
                 onEdit(table.getSelectionModel().getSelectedItem());
