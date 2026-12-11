@@ -1,5 +1,6 @@
 package com.garagemanager.dao;
 
+import com.garagemanager.util.JdbcTransactions;
 import com.garagemanager.database.Database;
 import com.garagemanager.model.RepairPart;
 
@@ -47,6 +48,8 @@ public class RepairPartDao {
      * @return false si le stock est insuffisant (rien n'est modifie)
      */
     public boolean addPart(int repairId, int partId, int qty) throws SQLException {
+        if (repairId <= 0 || partId <= 0) throw new IllegalArgumentException("repairId et partId doivent être positifs.");
+        if (qty <= 0) throw new IllegalArgumentException("La quantité doit être positive.");
         try (Connection cn = Database.getConnection()) {
             cn.setAutoCommit(false);
             try {
@@ -67,7 +70,7 @@ public class RepairPartDao {
                 cn.commit();
                 return true;
             } catch (SQLException | RuntimeException e) {
-                cn.rollback();
+                JdbcTransactions.rollback(cn, e);
                 throw e;
             }
         }
@@ -79,6 +82,8 @@ public class RepairPartDao {
      * @return false si le stock est insuffisant pour l'augmentation
      */
     public boolean setQuantity(int lineId, int repairId, int newQty) throws SQLException {
+        if (lineId <= 0 || repairId <= 0) throw new IllegalArgumentException("lineId et repairId doivent être positifs.");
+        if (newQty <= 0) throw new IllegalArgumentException("La quantité doit être positive.");
         try (Connection cn = Database.getConnection()) {
             cn.setAutoCommit(false);
             try {
@@ -104,7 +109,7 @@ public class RepairPartDao {
                 cn.commit();
                 return true;
             } catch (SQLException | RuntimeException e) {
-                cn.rollback();
+                JdbcTransactions.rollback(cn, e);
                 throw e;
             }
         }
@@ -112,6 +117,7 @@ public class RepairPartDao {
 
     /** Retire la ligne et remet toute sa quantite en stock. */
     public void removeLine(int lineId, int repairId) throws SQLException {
+        if (lineId <= 0 || repairId <= 0) throw new IllegalArgumentException("lineId et repairId doivent être positifs.");
         try (Connection cn = Database.getConnection()) {
             cn.setAutoCommit(false);
             try {
@@ -125,7 +131,7 @@ public class RepairPartDao {
                 }
                 cn.commit();
             } catch (SQLException | RuntimeException e) {
-                cn.rollback();
+                JdbcTransactions.rollback(cn, e);
                 throw e;
             }
         }
@@ -133,6 +139,7 @@ public class RepairPartDao {
 
     /** Decremente le stock si assez de pieces ; renvoie le prix actuel de la piece, ou null si insuffisant. */
     private static BigDecimal takeFromStock(Connection cn, int partId, int qty) throws SQLException {
+        if (partId <= 0 || qty <= 0) throw new IllegalArgumentException("La pièce et la quantité doivent être positives.");
         String sql = "UPDATE parts SET quantity = quantity - ? WHERE id = ? AND quantity >= ? RETURNING price";
         try (PreparedStatement ps = cn.prepareStatement(sql)) {
             ps.setInt(1, qty);

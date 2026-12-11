@@ -36,6 +36,7 @@ class FinanceServiceTest {
     @Test void employeeCannotUseFinances() {
         loginAs(Role.EMPLOYE);
         assertThrows(RuntimeException.class, () -> new FinanceService().overview(null, null));
+        assertThrows(RuntimeException.class, () -> new FinanceService().report(null, null));
         assertThrows(RuntimeException.class, () ->
                 new FinanceService().addExpense("Loyer", ExpenseCategory.LOYER, "100", LocalDate.now()));
         Operation op = new Operation(1, LocalDate.now(), false, "x", ExpenseCategory.AUTRE, BigDecimal.TEN);
@@ -53,6 +54,7 @@ class FinanceServiceTest {
         assertThrows(BusinessException.class, () -> s.addExpense("Loyer", ExpenseCategory.LOYER, "10", null));
         assertThrows(BusinessException.class, () -> s.addExpense("Loyer", ExpenseCategory.LOYER, "10", LocalDate.now().plusDays(1)));
         assertThrows(BusinessException.class, () -> s.overview(LocalDate.of(2026, 5, 2), LocalDate.of(2026, 5, 1)));
+        assertThrows(BusinessException.class, () -> s.report(LocalDate.of(2026, 5, 2), LocalDate.of(2026, 5, 1)));
         Operation payment = new Operation(1, LocalDate.now(), true, "Paiement", null, BigDecimal.TEN);
         assertThrows(BusinessException.class, () -> s.deleteExpense(payment));
         Session.logout();

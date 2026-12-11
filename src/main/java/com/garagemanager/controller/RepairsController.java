@@ -183,6 +183,26 @@ public class RepairsController implements Initializable {
             diag.setOnAction(e -> openDiagnosis(r));
             card.getChildren().addAll(diag, parts, history);
         }
+        MenuItem historyItem = new MenuItem("Historique véhicule");
+        historyItem.setOnAction(e -> showHistory(r));
+        MenuItem partsItem = new MenuItem("Pièces utilisées");
+        partsItem.setOnAction(e -> RepairPartsDialog.show(r));
+        MenuItem diagnosisItem = new MenuItem("Diagnostic");
+        diagnosisItem.setOnAction(e -> openDiagnosis(r));
+
+        if (Session.isResponsable()) {
+            MenuItem editItem = new MenuItem("Détails / Modifier");
+            editItem.setOnAction(e -> openEdit(r));
+            MenuItem assignItem = new MenuItem("Affecter des employés");
+            assignItem.setOnAction(e -> openAssign(r));
+            card.setOnContextMenuRequested(e -> new ContextMenu(
+                editItem, assignItem, new SeparatorMenuItem(), partsItem, historyItem
+            ).show(card, e.getScreenX(), e.getScreenY()));
+        } else {
+            card.setOnContextMenuRequested(e -> new ContextMenu(
+                diagnosisItem, partsItem, historyItem
+            ).show(card, e.getScreenX(), e.getScreenY()));
+        }
         return card;
     }
 

@@ -35,6 +35,7 @@ public class UserService {
 
     public CodeIssued create(String fullName, String email, Role role) throws SQLException {
         Session.requireResponsable();
+        if (Session.currentGarageId() <= 0) throw new BusinessException("Garage de la session introuvable. Reconnectez-vous.");
         String err = Validators.user(fullName, email);
         if (err != null) throw new BusinessException(err);
         if (role == null) throw new BusinessException("Choisissez un rôle.");

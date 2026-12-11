@@ -1,5 +1,6 @@
 package com.garagemanager.dao;
 
+import com.garagemanager.util.JdbcTransactions;
 import com.garagemanager.database.Database;
 import com.garagemanager.model.AssignmentChange;
 
@@ -79,7 +80,7 @@ public class RepairAssignmentDao {
                 cn.commit();
                 return new AssignmentChange(added, removed);
             } catch (SQLException | RuntimeException e) {
-                cn.rollback();
+                JdbcTransactions.rollback(cn, e);
                 throw e;
             }
         }

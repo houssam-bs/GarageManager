@@ -75,11 +75,11 @@ public class AuthService {
             ok = c.passwordHash() != null && PasswordUtil.matches(secret, c.passwordHash());
         }
         if (!ok || u.getRole() != selectedRole) {
-            dao.registerFailure(u.getId(), MAX_ATTEMPTS, now.plus(LOCK_DURATION));
+            dao.registerFailure(u.getId(), u.getGarageId(), MAX_ATTEMPTS, now.plus(LOCK_DURATION));
             return LoginResult.of(Status.INVALID);
         }
         if (u.isMustSetPassword()) return new LoginResult(Status.MUST_SET_PASSWORD, u);
-        dao.registerSuccess(u.getId());
+        dao.registerSuccess(u.getId(), u.getGarageId());
         return new LoginResult(Status.OK, u);
     }
 
@@ -97,7 +97,7 @@ public class AuthService {
             throw new BusinessException("Code temporaire invalide ou déjà utilisé.");
         if (isExpired(c.tempCodeExpires(), Instant.now()))
             throw new BusinessException("Le code temporaire a expiré : demandez-en un nouveau au Responsable.");
-        if (!dao.consumeCodeAndSetPassword(c.user().getId(), PasswordUtil.hash(newPassword)))
+        if (!dao.consumeCodeAndSetPassword(c.user().getId(), c.user().getGarageId(), PasswordUtil.hash(newPassword)))
             throw new BusinessException("Code temporaire invalide ou déjà utilisé.");
         return dao.findById(c.user().getId()).orElseThrow();
     }

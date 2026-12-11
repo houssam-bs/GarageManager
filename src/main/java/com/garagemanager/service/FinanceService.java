@@ -3,6 +3,7 @@ package com.garagemanager.service;
 import com.garagemanager.dao.FinanceDao;
 import com.garagemanager.model.ExpenseCategory;
 import com.garagemanager.model.FinanceOverview;
+import com.garagemanager.model.FinanceReport;
 import com.garagemanager.model.Operation;
 import com.garagemanager.util.FinanceCalc;
 import com.garagemanager.util.Session;
@@ -13,7 +14,6 @@ import java.sql.SQLException;
 import java.time.LocalDate;
 import java.time.YearMonth;
 import java.util.List;
-import java.util.Map;
 
 /** Revenus (paiements), depenses et statistiques : reserve au Responsable (cahier des charges, section 4). */
 public class FinanceService {
@@ -26,20 +26,25 @@ public class FinanceService {
         Session.requireResponsable();
         if (from != null && to != null && from.isAfter(to))
             throw new BusinessException("La date de début est après la date de fin.");
-        BigDecimal revenue = dao.totalRevenue(from, to);
-        BigDecimal expenses = dao.totalExpenses(from, to);
-
+        FinanceDao.Summary summary = dao.summary(from, to);
         List<YearMonth> months = FinanceCalc.months(from, to, LocalDate.now());
-        List<FinanceOverview.MonthPoint> points = List.of();
-        if (!months.isEmpty()) {
-            LocalDate chartFrom = months.get(0).atDay(1);
-            LocalDate chartTo = months.get(months.size() - 1).atEndOfMonth();
-            Map<YearMonth, BigDecimal> rev = dao.revenueByMonth(chartFrom, chartTo);
-            Map<YearMonth, BigDecimal> exp = dao.expensesByMonth(chartFrom, chartTo);
-            points = FinanceCalc.fill(months, rev, exp);
-        }
+        List<FinanceOverview.MonthPoint> points = FinanceCalc.fill(
+                months, summary.revenueByMonth(), summary.expensesByMonth());
         List<Operation> recent = dao.recent(from, to, RECENT_LIMIT);
-        return new FinanceOverview(revenue, expenses, points, recent);
+        return new FinanceOverview(summary.revenue(), summary.expenses(), points, recent);
+    }
+
+    /** Rapport financier complet : totaux, evolution mensuelle et toutes les operations. */
+    public FinanceReport report(LocalDate from, LocalDate to) throws SQLException {
+        Session.requireResponsable();
+        if (from != null && to != null && from.isAfter(to))
+            throw new BusinessException("La date de début est après la date de fin.");
+
+        FinanceDao.Summary summary = dao.summary(from, to);
+        List<YearMonth> months = FinanceCalc.months(from, to, LocalDate.now());
+        List<FinanceOverview.MonthPoint> points = FinanceCalc.fill(
+                months, summary.revenueByMonth(), summary.expensesByMonth());
+        return new FinanceReport(from, to, summary.revenue(), summary.expenses(), points, dao.operations(from, to));
     }
 
     public void addExpense(String description, ExpenseCategory category, String amountText, LocalDate date) throws SQLException {

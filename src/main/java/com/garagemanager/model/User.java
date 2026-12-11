@@ -4,6 +4,7 @@ import java.time.Instant;
 
 public class User {
     private int id;
+    private long garageId;
     private String fullName;
     private String email;
     private Role role;
@@ -16,6 +17,8 @@ public class User {
     public User() {}
 
     public int getId() { return id; }
+    public long getGarageId() { return garageId; }
+    public void setGarageId(long garageId) { this.garageId = garageId; }
     public void setId(int id) { this.id = id; }
     public String getFullName() { return fullName; }
     public void setFullName(String fullName) { this.fullName = fullName; }

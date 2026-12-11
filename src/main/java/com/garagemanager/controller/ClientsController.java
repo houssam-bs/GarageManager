@@ -58,6 +58,27 @@ public class ClientsController implements Initializable {
             }
         });
         table.setPlaceholder(new Label("Aucun client"));
+        table.setRowFactory(tv -> {
+            TableRow<Client> row = new TableRow<>();
+            MenuItem vehiclesItem = new MenuItem("Voir les véhicules");
+            MenuItem editItem = new MenuItem("Modifier");
+            MenuItem deleteItem = new MenuItem("Supprimer");
+
+            vehiclesItem.setOnAction(e -> Router.goTo("vehicles", row.getItem()));
+            editItem.setOnAction(e -> onEdit(row.getItem()));
+            deleteItem.setOnAction(e -> onDelete(row.getItem()));
+            deleteItem.setVisible(Session.isResponsable());
+
+            ContextMenu menu = new ContextMenu(
+                vehiclesItem, editItem, new SeparatorMenuItem(), deleteItem
+            );
+            row.contextMenuProperty().bind(
+                javafx.beans.binding.Bindings.when(row.emptyProperty())
+                    .then((ContextMenu) null)
+                    .otherwise(menu)
+            );
+            return row;
+        });
         table.setOnMouseClicked(e -> {
             if (e.getClickCount() == 2 && table.getSelectionModel().getSelectedItem() != null)
                 onEdit(table.getSelectionModel().getSelectedItem());
