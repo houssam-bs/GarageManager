@@ -33,3 +33,9 @@ target/
 
 # Database credentials
 src/main/resources/db.properties
+
+# Database credentials and backups
+/db.properties
+*.dump
+*.backup
+*.sql.gz
