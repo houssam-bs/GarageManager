@@ -1,5 +1,6 @@
 package com.garagemanager.dao;
 
+import com.garagemanager.util.JdbcTransactions;
 import com.garagemanager.database.Database;
 import com.garagemanager.model.*;
 import com.garagemanager.util.SqlUtil;
@@ -143,7 +144,7 @@ public class InvoiceDao {
                 cn.commit();
                 return id;
             } catch (SQLException | RuntimeException e) {
-                cn.rollback();
+                JdbcTransactions.rollback(cn, e);
                 throw e;
             }
         }
@@ -184,7 +185,7 @@ public class InvoiceDao {
                 cn.commit();
                 return true;
             } catch (SQLException | RuntimeException e) {
-                cn.rollback();
+                JdbcTransactions.rollback(cn, e);
                 throw e;
             }
         }
