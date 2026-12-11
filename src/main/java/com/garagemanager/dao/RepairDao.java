@@ -31,6 +31,15 @@ public class RepairDao {
         }
     }
 
+    /** Dernieres reparations seulement : evite de charger toute la table pour le tableau de bord. */
+    public List<Repair> recent(int limit) throws SQLException {
+        try (Connection cn = Database.getConnection();
+             PreparedStatement ps = cn.prepareStatement(SELECT + "ORDER BY r.received_date DESC,r.id DESC LIMIT ?")) {
+            ps.setInt(1, Math.max(1, Math.min(limit, 100)));
+            return readList(ps);
+        }
+    }
+
     /** Historique d'un vehicule ; employeeId > 0 = seulement les reparations auxquelles cet employe participe. */
     public List<Repair> historyByVehicle(int vehicleId, int employeeId) throws SQLException {
         try (Connection cn=Database.getConnection();
