@@ -5,8 +5,12 @@ import com.garagemanager.view.Navigator;
 import javafx.application.Application;
 import javafx.scene.control.Alert;
 import javafx.stage.Stage;
+import java.util.logging.Level;
+import java.util.logging.Logger;
 
 public class App extends Application {
+    private static final Logger LOGGER = Logger.getLogger(App.class.getName());
+
     @Override
     public void start(Stage stage) {
         // Vérifie uniquement la connexion JDBC. Ne crée/supprime aucune table
@@ -14,13 +18,10 @@ public class App extends Application {
         try (var ignored = Database.getConnection()) {
             // Connection OK.
         } catch (Exception e) {
-            e.printStackTrace();
-            StringBuilder causes = new StringBuilder();
-            for (Throwable c = e.getCause(); c != null && causes.length() < 600; c = c.getCause())
-                causes.append("\n→ ").append(c.getClass().getSimpleName()).append(": ").append(c.getMessage());
+            LOGGER.log(Level.SEVERE, "Connexion initiale à PostgreSQL impossible.", e);
             Alert alert = new Alert(Alert.AlertType.ERROR,
-                    "Connexion à PostgreSQL impossible :\n" + e.getMessage() + causes
-                    + "\n\nVérifiez db.url, db.user et db.password dans db.properties.");
+                    "Connexion à PostgreSQL impossible. Vérifiez la présence de db.properties, "
+                    + "les propriétés db.url, db.user et db.password, ainsi que la disponibilité du serveur.");
             alert.showAndWait();
             return;
         }
