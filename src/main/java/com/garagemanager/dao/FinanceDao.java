@@ -20,6 +20,46 @@ import java.util.Map;
  */
 public class FinanceDao {
 
+
+    /** Resume en une seule requete SQL : totaux globaux et sommes par mois. */
+    public Summary summary(LocalDate from, LocalDate to) throws SQLException {
+        List<Object> params = new ArrayList<>();
+        String pay = "SELECT TRUE AS revenue, date_trunc('month', p.paid_at)::date AS month, p.amount "
+                   + "FROM payments p JOIN invoices i ON i.id = p.invoice_id WHERE 1=1"
+                   + range("p.paid_at", from, to, params);
+        String exp = "SELECT FALSE AS revenue, date_trunc('month', e.spent_at)::date AS month, e.amount "
+                   + "FROM expenses e WHERE 1=1" + range("e.spent_at", from, to, params);
+        String sql = "SELECT revenue, month, SUM(amount) AS amount "
+                   + "FROM (" + pay + " UNION ALL " + exp + ") data "
+                   + "GROUP BY GROUPING SETS ((revenue), (revenue, month)) "
+                   + "ORDER BY revenue DESC, month NULLS FIRST";
+        BigDecimal revenue = BigDecimal.ZERO;
+        BigDecimal expenses = BigDecimal.ZERO;
+        Map<YearMonth, BigDecimal> revByMonth = new LinkedHashMap<>();
+        Map<YearMonth, BigDecimal> expByMonth = new LinkedHashMap<>();
+        try (Connection cn = Database.getConnection(); PreparedStatement ps = cn.prepareStatement(sql)) {
+            bind(ps, params);
+            try (ResultSet rs = ps.executeQuery()) {
+                while (rs.next()) {
+                    boolean isRevenue = rs.getBoolean("revenue");
+                    BigDecimal amount = rs.getBigDecimal("amount");
+                    Date month = rs.getDate("month");
+                    if (month == null) {
+                        if (isRevenue) revenue = amount; else expenses = amount;
+                    } else {
+                        YearMonth ym = YearMonth.from(month.toLocalDate());
+                        (isRevenue ? revByMonth : expByMonth).put(ym, amount);
+                    }
+                }
+            }
+        }
+        return new Summary(revenue, expenses, revByMonth, expByMonth);
+    }
+
+    public record Summary(BigDecimal revenue, BigDecimal expenses,
+                          Map<YearMonth, BigDecimal> revenueByMonth,
+                          Map<YearMonth, BigDecimal> expensesByMonth) {}
+
     public BigDecimal totalRevenue(LocalDate from, LocalDate to) throws SQLException {
         return total("payments", "paid_at", from, to);
     }
@@ -46,6 +86,30 @@ public class FinanceDao {
                    + "FROM expenses e WHERE 1=1" + range("e.spent_at", from, to, params);
         String sql = "SELECT * FROM (" + pay + " UNION ALL " + exp + ") x ORDER BY day DESC, ts DESC LIMIT ?";
         params.add(limit);
+        List<Operation> out = new ArrayList<>();
+        try (Connection cn = Database.getConnection(); PreparedStatement ps = cn.prepareStatement(sql)) {
+            bind(ps, params);
+            try (ResultSet rs = ps.executeQuery()) {
+                while (rs.next()) {
+                    boolean revenue = rs.getBoolean("revenue");
+                    String cat = rs.getString("category");
+                    out.add(new Operation(rs.getInt("id"), rs.getDate("day").toLocalDate(), revenue, rs.getString("label"),
+                            revenue || cat == null ? null : ExpenseCategory.valueOf(cat), rs.getBigDecimal("amount")));
+                }
+            }
+        }
+        return out;
+    }
+
+    /** Toutes les operations de la periode, pour les rapports (sans limite de lignes). */
+    public List<Operation> operations(LocalDate from, LocalDate to) throws SQLException {
+        List<Object> params = new ArrayList<>();
+        String pay = "SELECT p.paid_at AS day, p.created_at AS ts, p.id AS id, TRUE AS revenue, "
+                   + "('Paiement facture N° ' || i.number)::varchar AS label, NULL::varchar AS category, p.amount AS amount "
+                   + "FROM payments p JOIN invoices i ON i.id = p.invoice_id WHERE 1=1" + range("p.paid_at", from, to, params);
+        String exp = "SELECT e.spent_at, e.created_at, e.id, FALSE, e.description, e.category, e.amount "
+                   + "FROM expenses e WHERE 1=1" + range("e.spent_at", from, to, params);
+        String sql = "SELECT * FROM (" + pay + " UNION ALL " + exp + ") x ORDER BY day DESC, ts DESC";
         List<Operation> out = new ArrayList<>();
         try (Connection cn = Database.getConnection(); PreparedStatement ps = cn.prepareStatement(sql)) {
             bind(ps, params);

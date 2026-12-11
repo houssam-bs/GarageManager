@@ -13,6 +13,7 @@
         <Label fx:id="subtitle" styleClass="muted"/>
       </VBox>
       <Region HBox.hgrow="ALWAYS"/>
+      <Button fx:id="reportButton" text="Générer un rapport" onAction="#onGenerateReport" styleClass="btn-outline"/>
       <Button text="Ajouter une dépense" onAction="#onAddExpense" styleClass="btn-primary"/>
     </HBox>
 

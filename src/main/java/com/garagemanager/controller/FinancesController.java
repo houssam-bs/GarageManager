@@ -1,6 +1,5 @@
 package com.garagemanager.controller;
 
-import com.garagemanager.model.ExpenseCategory;
 import com.garagemanager.model.FinanceOverview;
 import com.garagemanager.model.Operation;
 import com.garagemanager.service.FinanceService;
@@ -19,8 +18,6 @@ import javafx.scene.layout.HBox;
 import javafx.scene.layout.Priority;
 import javafx.scene.layout.Region;
 import javafx.scene.layout.VBox;
-
-import java.math.BigDecimal;
 import java.net.URL;
 import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
@@ -33,6 +30,7 @@ public class FinancesController implements Initializable {
     private static final DateTimeFormatter DAY = DateTimeFormatter.ofPattern("dd/MM/yyyy");
 
     @FXML private Label subtitle, errorLabel, revenueValue, expensesValue, resultValue;
+    @FXML private Button reportButton;
     @FXML private ComboBox<String> presetBox;
     @FXML private DatePicker fromPicker, toPicker;
     @FXML private ProgressBar revenueBar, expensesBar;
@@ -69,6 +67,30 @@ public class FinancesController implements Initializable {
         presetBox.setValue(null);
         updatingPickers = false;
         load();
+    }
+
+    @FXML
+    private void onGenerateReport() {
+        LocalDate from = fromPicker.getValue();
+        LocalDate to = toPicker.getValue();
+        if (from != null && to != null && from.isAfter(to)) {
+            errorLabel.setText("La date de début est après la date de fin.");
+            return;
+        }
+        errorLabel.setText("");
+        reportButton.setDisable(true);
+        reportButton.setText("Génération...");
+        Async.run(() -> service.report(from, to),
+                report -> {
+                    reportButton.setDisable(false);
+                    reportButton.setText("Générer un rapport");
+                    FinanceReportDialog.show(report, chart.getScene().getWindow());
+                },
+                error -> {
+                    reportButton.setDisable(false);
+                    reportButton.setText("Générer un rapport");
+                    Ui.error(error);
+                });
     }
 
     @FXML
